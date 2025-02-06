@@ -4993,6 +4993,8 @@ Terminal::im_commit(std::string_view const& str)
         if (!m_input_enabled)
                 return;
 
+        delay_cursor_blink();
+
         _vte_debug_print(vte::debug::category::EVENTS,
                          "Input method committed `{}'",
                          str);
@@ -5124,6 +5126,15 @@ Terminal::remove_cursor_timeout()
         }
 }
 
+/* Delays the cursor blink cycle, to prevent blinking while actively typing. */
+void
+Terminal::delay_cursor_blink() {
+	if (m_cursor_blink_timer) {
+		remove_cursor_timeout();
+		add_cursor_timeout();
+	}
+}
+
 /* Activates / disactivates the cursor blink timer to reduce wakeups */
 void
 Terminal::check_cursor_blink()
@@ -5165,10 +5176,7 @@ Terminal::widget_key_press(vte::platform::KeyEvent const& event)
                 m_modifiers = event.modifiers();
 
                 // FIXMEchpe?
-		if (m_cursor_blink_timer) {
-			remove_cursor_timeout();
-			add_cursor_timeout();
-		}
+		delay_cursor_blink();
 
 		/* Determine if this is just a modifier key. */
 		modifier = _vte_keymap_key_is_modifier(keyval);
