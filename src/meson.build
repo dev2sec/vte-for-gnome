@@ -1103,5 +1103,6 @@ if systemd_dep.found()
 endif
 
 # Demo application
-
-subdir('app')
+if get_option('app')
+  subdir('app')
+endif
