@@ -40,7 +40,11 @@
 #include <vector>
 #include <version>
 
+#if WITH_FAST_FLOAT
 #include <fast_float/fast_float.h>
+#else
+#define fast_float std
+#endif
 
 namespace vte::property {
 

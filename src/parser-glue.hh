@@ -26,7 +26,12 @@
 
 #include "debug.hh"
 
+#if WITH_FAST_FLOAT
 #include <fast_float/fast_float.h>
+#else
+#include <charconv>
+#define fast_float std
+#endif
 
 #include <fmt/format.h>
 

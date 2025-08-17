@@ -731,6 +731,29 @@ config_h.set10('WITH_SYSTEMD', systemd_dep.found())
 # try compiling a test programme to see if the version is new enough.
 
 if cxx.compiles('''
+    #include <charconv>
+    #include <cstdint>
+    #include <cstring>
+
+    int main(void) {
+      auto str = "1234";
+      auto start = str;
+      auto end = str + strlen(str);
+      auto value = uint64_t{};
+      auto rv = std::from_chars(start, end, value, 16);
+      if (rv.ec != std::errc{} || rv.ptr != end)
+        return 2;
+
+      return 0;
+    }
+    ''',
+    args: [
+      cxx_std_opt,
+    ],
+    name: 'system std::from_chars usability check',
+  )
+  fast_float_dep = dependency('', required: false)
+elif cxx.compiles('''
     #include <cstdint>
     #include <cstring>
     #include <fast_float/fast_float.h>
@@ -756,6 +779,8 @@ if cxx.compiles('''
 else
   fast_float_dep = dependency('fast_float', required: true)
 endif
+
+config_h.set10('WITH_FAST_FLOAT', fast_float_dep.found())
 
 # Write config.h
 
