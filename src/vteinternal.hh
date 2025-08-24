@@ -1067,6 +1067,7 @@ public:
         void check_cursor_blink();
         void add_cursor_timeout();
         void remove_cursor_timeout();
+        void delay_cursor_blink();
         void update_cursor_blinks();
         CursorBlinkMode decscusr_cursor_blink() const noexcept;
         CursorShape decscusr_cursor_shape() const noexcept;
